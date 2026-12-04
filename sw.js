@@ -1,6 +1,6 @@
 // Service worker de Glucosa: guarda la app para abrir rápido.
 // Los datos (Supabase) siempre van por internet.
-const CACHE = "glucosa-v1";
+const CACHE = "glucosa-v2";
 const APP = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -17,4 +17,25 @@ self.addEventListener("fetch", e => {
     fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
   );
+});
+
+// ---- Notificaciones (recordatorios) ----
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Glucosa", {
+    body: d.body || "Es hora de tu recordatorio.",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: "glucosa-" + (d.body || ""),
+    data: { url: d.url || "./#registrar" },
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || "./", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if (w.url.startsWith(self.registration.scope)) { w.navigate(url); return w.focus(); } }
+    return clients.openWindow(url);
+  }));
 });
