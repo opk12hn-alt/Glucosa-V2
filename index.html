@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a3141b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glucosa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f4f3,#150f0f);--card:light-dark(#fff,#1f1717);--ink:light-dark(#2a1213,#f3e7e6);
+--mut:light-dark(#7d6563,#b39d9b);--line:light-dark(#efe1df,#3a2a2a);--plum:light-dark(#a3141b,#ff7a7f);
+--ok:light-dark(#0f7b6c,#5fd3bf);--okbg:light-dark(#e3f5f1,#173a34);--hi:light-dark(#b45309,#f6b35e);--hibg:light-dark(#fdf0dd,#3d2a12);
+--bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fde8e6,#43191a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Poppins",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--plum);color:#fff;padding:14px max(4vw,14px)}
+.top .in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{margin:0;font-size:22px;line-height:1.1}.top small{opacity:.8;font-size:13px}
+.top button{background:rgba(255,255,255,.15);color:#fff;min-height:36px;padding:6px 12px;font-size:14px}
+.menu{display:flex;gap:4px;margin-left:auto;margin-right:8px}
+.menu a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;opacity:.8}
+.menu a:hover{opacity:1;background:rgba(255,255,255,.1)}
+.menu a[aria-current=page]{opacity:1;background:rgba(255,255,255,.18);font-weight:600}
+.view[hidden]{display:none!important}
+@media(max-width:700px){
+ .menu{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:20;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0}
+ .menu a{flex-direction:column;gap:2px;color:var(--mut);font-size:11px;padding:6px 8px;opacity:1}
+ .menu a[aria-current=page]{color:var(--plum);background:none}
+ #app .wrap{padding-bottom:90px}}
+.top .who{background:none;padding:0;min-height:auto;font-size:13px;font-weight:500;opacity:.85;text-decoration:underline dotted;text-underline-offset:3px}
+.modal{position:fixed;inset:0;background:rgba(20,8,8,.55);display:grid;place-items:center;padding:20px;z-index:50}
+.modal .box2{background:var(--card);border-radius:14px;padding:24px;width:100%;max-width:400px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.photo{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px dashed var(--line);border-radius:10px;background:var(--bg)}
+.photo button{display:flex;align-items:center;gap:8px}
+.photo img{flex:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.photo .ptxt{font-size:13px;color:var(--mut)}
+.ana{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+.ana b{font-size:15px}
+.ana.ok{background:var(--okbg);color:var(--ink)}.ana.hi{background:var(--hibg);color:var(--ink)}.ana.bad{background:var(--badbg);color:var(--ink)}.ana.na{background:var(--line);color:var(--ink)}
+.ana .tag{display:inline-block;margin-left:6px}
+.clock{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.clock svg{color:var(--plum);flex:none}.clock b{color:var(--ink);font-variant-numeric:tabular-nums}
+.link2{background:none;border:0;color:var(--plum);font-weight:600;padding:0;min-height:auto;text-decoration:underline;cursor:pointer;font-size:14px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.pc input,.pc select{background:var(--card)}
+.dif{grid-column:1/-1;font-size:14px;color:var(--mut)}.dif b{color:var(--ink)}
+.pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pbar label{font-size:14px;color:var(--mut);font-weight:600}
+.pbar select{width:auto;min-width:160px;font-weight:600;background:var(--bg)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+#report{display:none}
+@media print{
+  @page{size:letter;margin:14mm}
+  body{background:#fff!important;color:#111!important;font-size:11pt}
+  body>*:not(#report){display:none!important}
+  #report{display:block!important}
+}
+#report h1{font-size:20pt;margin:0 0 2px;color:#a3141b}#report .sub{color:#555;margin:0 0 12px;font-size:10pt}
+#report .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+#report .kp div{border:1px solid #ddd;border-radius:6px;padding:8px}#report .kp b{display:block;font-size:16pt}
+#report .kp span{font-size:9pt;color:#555}
+#report table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:6px}
+#report th,#report td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}
+#report th{background:#f3f3f3}
+#report h2{font-size:13pt;margin:14px 0 4px}
+#report .foot{margin-top:12px;font-size:8.5pt;color:#666}
+#report tr{break-inside:avoid}
+.brandh{display:flex;align-items:center;gap:10px}.mark2{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.av{position:relative;width:32px;height:32px;border-radius:50%;background:#f5c842;color:#7a0a10;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;overflow:visible}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.av.big{width:84px;height:84px;font-size:30px;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--line)}
+.avbtn{position:absolute;right:-4px;bottom:-4px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:3px solid var(--card)}
+.phead{display:flex;align-items:center;gap:18px}.pmail{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.top .uchip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:4px 12px 4px 4px;border-radius:99px;min-height:40px;font-weight:600}
+.top .uchip:hover{background:rgba(255,255,255,.2)}
+@media(max-width:700px){.top .uchip{padding:4px;margin-left:auto}.top .uchip #hname{display:none}}
+.anot{display:inline-flex;align-items:center;gap:6px}.anot img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.thumb{padding:0;min-height:0;background:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:44px;height:44px;display:block}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.plato{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center;margin:8px 0 4px}
+.pl{width:100%;max-width:200px}
+.cl{margin:0;padding-left:18px;display:grid;gap:6px}
+.ch{font-size:17px;margin:22px 0 10px}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;align-content:start;gap:4px;font-size:15px;background:var(--bg)}
+.cc b{color:var(--plum)}
+.ana a{color:inherit;font-weight:700}
+.cambios td:first-child{color:var(--mut)}.cambios td:last-child{font-weight:600}
+@media(max-width:600px){.plato{grid-template-columns:minmax(0,1fr);justify-items:center}.cgrid{grid-template-columns:minmax(0,1fr)}}
+.modal h3{margin:0;font-size:22px}.modal p{margin:0;color:var(--mut);font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+h2{font-size:18px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--plum) 40%,transparent);outline-offset:1px}
+.full{grid-column:1/-1}.big input{font-size:28px;font-weight:700;padding:6px 12px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:8px;border:0;padding:10px 16px;cursor:pointer;background:var(--plum);color:var(--card)}
+button.ghost{background:transparent;color:var(--plum);border:1px solid var(--line)}
+button.x{background:transparent;color:var(--mut);min-height:36px;padding:4px 10px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.last{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.num{font-size:clamp(48px,8vw,68px);font-weight:700;line-height:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.hi{background:var(--hibg);color:var(--hi)}.bad{background:var(--badbg);color:var(--bad)}.na{background:var(--line);color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{border-top:3px solid var(--line);padding-top:8px}.stat b{display:block;font-size:24px}.stat span{font-size:13px;color:var(--mut)}
+.alert{display:none;margin:0 0 16px;padding:12px 16px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:600}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}td.n{text-align:right;font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--mut);border:1px solid var(--line);min-height:36px;padding:4px 12px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--plum);color:var(--card);border-color:var(--plum)}
+.note{font-size:13px;color:var(--mut)}.status{font-size:14px;color:var(--mut);min-height:20px}
+section{margin-top:16px}
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.hero{background:linear-gradient(160deg,#c62128 0%,#7a0a10 100%);color:#fff;padding:clamp(28px,6vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.mark{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.hero h2{font-size:clamp(30px,4vw,44px);line-height:1.08;margin:0 0 12px;max-width:14ch}
+.hero p{margin:0;opacity:.85;max-width:38ch}
+.feats{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:15px;opacity:.92}
+.feats li{display:flex;gap:10px;align-items:center}.feats li::before{content:"";width:8px;height:8px;border-radius:50%;background:#f5c842;flex:none}
+.side{display:grid;place-items:center;padding:32px 20px;background:var(--card)}
+.box{width:100%;max-width:360px;display:grid;gap:16px}
+.box h3{font-size:26px;margin:0;color:var(--ink)}
+.box p{margin:0;color:var(--mut)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.gbtn:hover{background:var(--bg)}
+.gbtn svg{width:20px;height:20px}
+.legal{font-size:12px;color:var(--mut);text-align:center}
+@media(max-width:760px){#login{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.hero{padding:28px 22px}.hero h2{font-size:28px}.feats{display:none}.side{align-items:start;padding-top:36px}}
+#app{display:none}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="hero">
+    <div class="brand"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg></span>Glucosa</div>
+    <div>
+      <h2>Control de glucosa</h2>
+      <p>Toma una foto al glucómetro, guarda la lectura y mira si está en meta.</p>
+    </div>
+    <ul class="feats">
+      <li>Lectura automática con foto del glucómetro</li>
+      <li>Metas para embarazo, diabetes o control general</li>
+      <li>Historial y resumen listo para el médico</li>
+    </ul>
+  </div>
+  <div class="side">
+    <div class="box">
+      <h3>Iniciar sesión</h3>
+      <p>Entra con tu cuenta de Google.</p>
+      <button type="button" class="gbtn" id="gbtn">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continuar con Google
+      </button>
+      <div class="status" id="lst" aria-live="polite"></div>
+      <div class="legal">Acceso solo para cuentas autorizadas.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pmodal" hidden>
+  <form class="box2" id="pform">
+    <div class="phead">
+      <div class="av big" id="pav"><img id="pavimg" alt="" hidden><span id="pavini"></span>
+        <button type="button" class="avbtn" id="pavbtn" title="Cambiar foto" aria-label="Cambiar foto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      </div>
+      <div><h3 id="ptitle">Tu perfil</h3><div class="pmail" id="pmail"></div></div>
+    </div>
+    <input type="file" id="pavfile" accept="image/*" hidden>
+    <div class="row" style="gap:8px"><button type="button" class="ghost sm" id="pavpick">Subir foto</button><button type="button" class="ghost sm" id="pavcam">Tomar foto</button><button type="button" class="ghost sm" id="pavdel" hidden>Quitar foto</button></div>
+    <input type="file" id="pavcamfile" accept="image/*" capture="user" hidden>
+    <label>Nombre completo<input id="pname" autocomplete="name" maxlength="60" required placeholder="Ej.: Yosmar Núñez"></label>
+    <label>Tipo de control
+      <select id="ptipo">
+        <option value="general">Control general (sin diabetes)</option>
+        <option value="diabetes">Diabetes</option>
+        <option value="embarazo">Embarazo</option>
+      </select></label>
+    <p style="margin:0">El tipo de control define las metas de tus lecturas.</p>
+    <div class="row"><button type="submit" id="psave">Guardar</button><button type="button" class="ghost" id="pcancel">Cancelar</button></div>
+    <div class="status" id="pst" aria-live="polite"></div>
+  </form>
+</div>
+
+<div class="modal" id="smodal" hidden>
+  <form class="box2" id="sform">
+    <h3 id="stitle">Nueva persona</h3>
+    <p>¿De quién son las lecturas? Cada persona tiene sus propias metas e historial.</p>
+    <label>Nombre<input id="sname" maxlength="60" required placeholder="Ej.: Nazareth, Mamá, Yo"></label>
+    <label>Tipo de control
+      <select id="stipo">
+        <option value="general">Control general (sin diabetes)</option>
+        <option value="diabetes">Diabetes</option>
+        <option value="embarazo">Embarazo</option>
+      </select></label>
+    <div class="row"><button type="submit" id="ssave">Guardar</button><button type="button" class="ghost" id="scancel">Cancelar</button></div>
+    <div class="status" id="sst" aria-live="polite"></div>
+  </form>
+</div>
+
+<div class="modal" id="vmodal" hidden><div class="box2" style="max-width:520px">
+  <img id="vimg" alt="Foto del glucómetro" style="width:100%;border-radius:10px;max-height:70vh;object-fit:contain;background:#000">
+  <button type="button" id="vcerrar">Cerrar</button></div></div>
+
+<div id="report" aria-hidden="true"></div>
+
+<div id="app">
+  <header class="top"><div class="in"><div class="brandh"><span class="mark2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg></span><h1>Glucosa</h1></div><nav class="menu" id="menu" aria-label="Menú">
+      <a href="#registrar" data-v="registrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Registrar</span></a>
+      <a href="#historial" data-v="historial"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Historial</span></a>
+      <a href="#comidas" data-v="comidas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h8"/></svg><span>Comidas</span></a>
+      <a href="#analisis" data-v="analisis"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Análisis</span></a>
+      <a href="#perfil" data-v="perfil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Perfil</span></a>
+    </nav><button type="button" class="uchip" id="uchip" title="Mi perfil"><span class="av" id="hav"><img id="havimg" alt="" hidden><span id="havini"></span></span><span id="hname"></span></button><button type="button" id="out">Salir</button></div></header>
+  <div class="wrap">
+    <div class="pbar" hidden>
+      <label for="psel">Lecturas de</label>
+      <select id="psel"></select>
+      <span class="pill na" id="ptag"></span>
+      <button type="button" class="ghost sm" id="pedit">Editar</button>
+      <button type="button" class="ghost sm" id="padd">+ Persona</button>
+    </div>
+    <div class="alert" id="alert" role="alert"></div>
+    <div class="grid view" data-view="registrar">
+      <div class="card">
+        <h2 id="ftitle">Nueva lectura</h2>
+        <form id="f">
+          <div class="photo full">
+            <input type="file" id="pfile" accept="image/*" capture="environment" hidden>
+            <img id="pimg" alt="Foto del glucómetro" hidden>
+            <div style="display:grid;gap:6px">
+              <button type="button" id="pbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Agregar foto</button>
+              <span class="ptxt" id="ptxt">Opcional: foto del glucómetro para guardarla en el historial.</span>
+              <button type="button" class="ghost sm" id="preint" hidden>Reintentar</button><button type="button" class="ghost sm" id="pquitar" hidden>Quitar foto</button>
+            </div>
+          </div>
+          <label class="full big">Glucosa (mg/dL)<input id="valor" type="number" inputmode="numeric" min="20" max="600" required></label>
+          <label class="full">Momento
+            <select id="momento">
+              <option value="ayunas">En ayunas</option>
+              <option value="antes">Antes de comer</option>
+              <option value="1h">1 hora después de comer</option>
+              <option value="2h">2 horas después de comer</option>
+              <option value="3h">3 horas después de comer</option>
+              <option value="dormir">Antes de dormir</option>
+            </select></label>
+          <div class="full pc" id="pcwrap" hidden>
+            <label>¿Qué comida?
+              <select id="comida"><option value="">—</option><option>Desayuno</option><option>Almuerzo</option><option>Cena</option><option>Merienda</option></select></label>
+            <label>¿A qué hora comió? <span style="font-weight:400">(opcional)</span><input id="hcomida" type="time"></label>
+          </div>
+          <div class="clock full" id="clock">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="clk"></span>
+            <button type="button" class="link2" id="clkbtn" hidden>Usar hora actual</button>
+          </div>
+          <label>Fecha<input id="fecha" type="date" required></label>
+          <label>Hora<input id="hora" type="time" required></label>
+          <label id="semwrap" class="full">Semana de embarazo<input id="semana" type="number" min="1" max="42" inputmode="numeric"></label>
+          <label class="full">Qué comió / notas<textarea id="notas" rows="2"></textarea></label>
+          <div class="ana full" id="ana" hidden></div>
+          <div class="row full"><button type="submit" id="save">Guardar</button><button type="button" class="ghost" id="cancel" hidden>Cancelar</button></div>
+          <div class="status full" id="st" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Última lectura</h2>
+        <div class="last"><span class="num" id="lnum">—</span><span class="note">mg/dL</span><span id="lpill"></span></div>
+        <div class="note" id="lmeta">Sin lecturas.</div>
+        <div class="stats">
+          <div class="stat"><b id="sIn">—</b><span>en meta (7 días)</span></div>
+          <div class="stat"><b id="sAy">—</b><span>prom. ayunas</span></div>
+          <div class="stat"><b id="sPc">—</b><span>prom. después de comer</span></div>
+        </div>
+        <p class="note" style="margin-top:14px" id="metas"></p>
+      </div>
+    </div>
+
+    <div class="view" data-view="analisis">
+    <section class="card" style="margin-top:0">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Gráfica <button type="button" class="ghost sm" data-rep style="margin-left:8px">Reporte PDF</button></h2>
+        <div class="tabs" id="rng"><button data-d="7" aria-pressed="false">7 días</button><button data-d="14" aria-pressed="true">14 días</button><button data-d="30" aria-pressed="false">30 días</button><button data-d="0" aria-pressed="false">Todo</button></div></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Gráfica de glucosa"></svg></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>En meta</span><span><i style="background:var(--hi)"></i>Alto o bajo</span><span><i style="background:var(--bad)"></i>Muy alto / muy bajo</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Por momento</h2>
+      <table class="stack"><thead><tr><th>Momento</th><th>Lecturas</th><th>Promedio</th><th>Más alta</th><th>En meta</th></tr></thead><tbody id="tm"></tbody></table>
+    </section>
+    </div>
+
+    <section class="card view" data-view="comidas" style="margin-top:0">
+      <h2>Ideas de comidas</h2>
+      <p class="note" id="cTipo" style="margin-top:-6px"></p>
+      <div class="plato">
+        <svg viewBox="0 0 220 220" class="pl" role="img" aria-label="Método del plato">
+          <circle cx="110" cy="110" r="104" fill="var(--card)" stroke="var(--line)" stroke-width="6"/>
+          <path d="M110 110 L110 14 A96 96 0 0 0 110 206 Z" fill="#cdeccf"/>
+          <path d="M110 110 L110 14 A96 96 0 0 1 206 110 Z" fill="#f6d5b8"/>
+          <path d="M110 110 L206 110 A96 96 0 0 1 110 206 Z" fill="#f3e3a6"/>
+          <text x="62" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5f2a">Verduras</text>
+          <text x="62" y="130" text-anchor="middle" font-size="11" fill="#1f5f2a">1/2 plato</text>
+          <text x="152" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#7a3a0a">Proteína</text>
+          <text x="152" y="86" text-anchor="middle" font-size="11" fill="#7a3a0a">1/4</text>
+          <text x="152" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#6b5600">Harinas</text>
+          <text x="152" y="162" text-anchor="middle" font-size="11" fill="#6b5600">1/4</text>
+        </svg>
+        <div>
+          <h3 style="margin:0 0 6px;font-size:17px">El método del plato</h3>
+          <p style="margin:0 0 8px">Una forma sencilla de armar cada tiempo de comida sin contar calorías:</p>
+          <ul class="cl">
+            <li><b>Mitad del plato: verduras</b> — repollo, pepino, tomate, ayote, pipián, chayote, ejotes, lechuga, brócoli.</li>
+            <li><b>Un cuarto: proteína</b> — pollo sin piel, pescado, huevo, frijoles, queso fresco o cuajada (poca), carne magra.</li>
+            <li><b>Un cuarto: harinas</b> — 1 o 2 tortillas de maíz, o media taza de arroz, o un pedazo de plátano o yuca cocidos.</li>
+            <li><b>Para tomar:</b> agua, café o té sin azúcar, o fresco natural sin azúcar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="ch">Ejemplos con comida de aquí</h3>
+      <div class="cgrid">
+        <div class="cc"><b>Desayuno</b><span>2 huevos revueltos con tomate y cebolla, 2 cucharadas de frijoles parados, 1 tortilla de maíz, rodaja de aguacate. Café sin azúcar.</span></div>
+        <div class="cc"><b>Almuerzo</b><span>Pollo guisado o a la plancha, ensalada de repollo y tomate, media taza de arroz <i>o</i> 1 tortilla (no los dos), frijoles cocidos.</span></div>
+        <div class="cc"><b>Cena</b><span>Sopa de verduras con pollo (ayote, chayote, zanahoria) sin mucha papa, 1 tortilla, queso fresco en poca cantidad.</span></div>
+        <div class="cc"><b>Meriendas</b><span>1 manzana o naranja con un puño de maní sin sal · pepino con limón · 1 yogur natural · 1 huevo duro · zanahoria rallada con limón.</span></div>
+      </div>
+
+      <h3 class="ch">Cambios fáciles que bajan la glucosa</h3>
+      <table class="cambios"><thead><tr><th>En vez de…</th><th>Mejor…</th></tr></thead><tbody>
+        <tr><td>Refresco, jugo de caja o fresco con azúcar</td><td>Agua, agua con limón o fresco natural sin azúcar</td></tr>
+        <tr><td>Pan blanco, semita o pan dulce</td><td>1 tortilla de maíz o pan integral</td></tr>
+        <tr><td>Plato lleno de arroz</td><td>Media taza de arroz y el resto de verduras</td></tr>
+        <tr><td>Frijoles fritos con manteca</td><td>Frijoles cocidos o parados</td></tr>
+        <tr><td>Plátano maduro frito</td><td>Plátano verde cocido, porción pequeña</td></tr>
+        <tr><td>Arroz + tortilla + papa en el mismo tiempo</td><td>Escoger solo una de esas harinas</td></tr>
+        <tr><td>Cenar muy tarde y pesado</td><td>Cenar temprano y más liviano; caminar 10 a 15 minutos después de comer</td></tr>
+      </tbody></table>
+
+      <h3 class="ch" id="cExtraT"></h3>
+      <ul class="cl" id="cExtra"></ul>
+      <p class="note" style="margin-top:14px">Son recomendaciones generales. Si tiene diabetes, está embarazada o toma medicamentos, pida a su médico o nutricionista un plan con las porciones exactas para usted.</p>
+    </section>
+
+    <section class="card view" data-view="historial" style="margin-top:0">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Historial</h2><div class="row"><button class="ghost" id="copy" type="button">Copiar</button><button type="button" class="rep" data-rep>Reporte PDF</button></div></div>
+      <div class="status" id="cst" aria-live="polite"></div>
+      <table class="stack"><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Semana</th><th>Foto</th><th>Notas</th><th>Anotó</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note" id="empty">Cargando…</p>
+    </section>
+
+    <p class="note" style="margin-top:16px">Busca atención médica si la glucosa está muy alta o muy baja, o si hay mareo, confusión, visión borrosa o mucha sed. En el embarazo, también si el bebé se mueve menos.</p>
+  </div>
+</div>
+
+<script>
+{
+// ====== CONFIGURACIÓN ======
+const SUPABASE_URL = "https://klryxsdqhvymhjypkbom.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ubNWZSvujMiiofzmihtI-Q_2wADj3HA"; // Supabase > Project Settings > API > anon public
+// ===========================
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const MOM={ayunas:"En ayunas",antes:"Antes de comer","1h":"1 h después de comer","2h":"2 h después de comer","3h":"3 h después de comer",dormir:"Antes de dormir"};
+// Metas por tipo de control (ADA, Standards of Care). min/max inclusivos.
+const T={
+  embarazo:{ayunas:{max:94,txt:"menos de 95"},antes:{max:94,txt:"menos de 95"},"1h":{max:139,txt:"menos de 140"},"2h":{max:119,txt:"menos de 120"}},
+  diabetes:{ayunas:{min:80,max:130,txt:"80 a 130"},antes:{min:80,max:130,txt:"80 a 130"},"1h":{max:179,txt:"menos de 180"},"2h":{max:179,txt:"menos de 180"},"3h":{max:179,txt:"menos de 180"}},
+  general:{ayunas:{min:70,max:99,txt:"70 a 99"},antes:{min:70,max:99,txt:"70 a 99"},"1h":{max:139,txt:"menos de 140"},"2h":{max:139,txt:"menos de 140"},"3h":{max:139,txt:"menos de 140"}}
+};
+const TIPO={general:"Control general",diabetes:"Diabetes",embarazo:"Embarazo"};
+const META=new Proxy({},{get:(_,k)=>T[myTipo()][k]});
+function myTipo(){return (ME&&PERF[ME.id]&&PERF[ME.id].tipo)||"general"}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const now=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const ts=r=>{const[y,m,d]=r.fecha.split("-").map(Number);const[h,mi]=(r.hora||"00:00").split(":").map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+const fdate=s=>{const[y,m,d]=s.split("-");return d+"/"+m+"/"+y};
+const fhora=s=>{if(!s)return"";let[h,m]=s.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+pad(m)+" "+ap};
+function estado(r){const v=r.valor,tp=r.tipo||myTipo();
+  if(v<54)return["bad","Muy bajo"];if(v<70)return["hi","Bajo"];
+  if(v>=(tp==="embarazo"?200:250))return["bad","Muy alto"];
+  const t=T[tp]&&T[tp][r.momento];if(!t)return["na","Sin meta"];
+  if(t.min&&v<t.min)return["hi","Bajo"];return v<=t.max?["ok","En meta"]:["hi","Alto"]}
+const CONSEJO={
+  "En meta":"Está dentro de la meta para este momento.",
+  "Alto":"Está por encima de la meta. Anótalo con lo que comió; si se repite varios días, coméntalo con el médico.",
+  "Bajo":"Está bajo. Si hay temblor, sudor o mareo: tomar azúcar rápida (medio vaso de jugo o 3 cucharaditas de azúcar) y volver a medir en 15 minutos.",
+  "Muy bajo":"Muy bajo. Tomar azúcar rápida ya y volver a medir en 15 minutos. Si no mejora o hay confusión, buscar ayuda médica de inmediato.",
+  "Muy alto":"Muy alto. Volver a medir con las manos lavadas. Si sigue así o hay malestar, sed intensa o vómito, llamar al médico o ir a emergencias.",
+  "Sin meta":"No hay una meta oficial para este momento; queda guardado para ver la tendencia."};
+function analizar(){
+  const v=Number($("valor").value),box=$("ana");
+  if(!v){box.hidden=true;return}
+  const m=momReal();
+  const r={valor:v,momento:m,tipo:myTipo()},[c,t]=estado(r),meta=T[r.tipo][m];
+  box.className="ana full "+c;box.hidden=false;
+  box.innerHTML=`<b>${v} mg/dL</b><span class="pill ${c} tag">${t}</span><br>${esc(MOM[m])}${meta?" · meta: "+meta.txt:""} · ${TIPO[r.tipo]}<br>${CONSEJO[t]}${t==="Alto"&&["1h","2h","3h"].includes(m)?` <a href="#comidas">Ver ideas de comidas</a>`:""}`;
+}
+function metasTxt(){const tp=myTipo(),t=T[tp];$("metas").textContent=`Metas (${TIPO[tp]}): `+Object.keys(t).map(k=>`${MOM[k].replace(" después de comer"," desp.")} ${t[k].txt}`).join(" · ")+" mg/dL";
+  $("semwrap").hidden=tp!=="embarazo"}
+
+let rows=[],editing=null,days=14;
+
+// ---- Sesión ----
+let appAbierta=false;
+async function showApp(on){$("login").style.display=on?"none":"grid";$("app").style.display=on?"block":"none";if(on){if(!appAbierta){appAbierta=true;resetForm();restaurarBorrador()}await load()}else appAbierta=false}
+let FOTOS={};
+let ME=null,NAMES={},PERF={},PERS=[],CUR=null,ALL=[];
+async function loadNames(){
+  const {data}=await sb.from("perfiles").select("*");
+  NAMES={};PERF={};(data||[]).forEach(p=>{NAMES[p.id]=p.nombre;PERF[p.id]=p});
+}
+async function loadProfile(session){
+  ME=session.user;
+  await loadNames();
+  const nombre=NAMES[ME.id];
+  if(nombre){$("hname").textContent=nombre;pintaAvatar()}
+  else{$("hname").textContent="";askName(ME.user_metadata?.full_name||ME.user_metadata?.name||"")}
+}
+function iniciales(n){return (n||"?").split(" ").filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")}
+function fotoDe(id){const p=PERF[id];return (p&&p.foto)||(ME&&id===ME.id&&ME.user_metadata&&(ME.user_metadata.avatar_url||ME.user_metadata.picture))||""}
+function setAv(img,ini,url,name){if(url){img.src=url;img.hidden=false;ini.textContent="";img.onerror=()=>{img.hidden=true;ini.textContent=iniciales(name)}}else{img.hidden=true;img.removeAttribute("src");ini.textContent=iniciales(name)}}
+function pintaAvatar(){if(!ME)return;setAv($("havimg"),$("havini"),fotoDe(ME.id),NAMES[ME.id]||ME.email)}
+let fotoNueva=null,fotoQuitar=false;
+function askName(def){fotoNueva=null;fotoQuitar=false;$("pmail").textContent=ME?ME.email:"";$("pcancel").hidden=!NAMES[ME?.id];
+  setAv($("pavimg"),$("pavini"),fotoDe(ME?.id),def||ME?.email);$("pavdel").hidden=!(PERF[ME?.id]&&PERF[ME.id].foto);
+  $("pname").value=def||"";$("ptipo").value=myTipo();$("pst").textContent="";$("pmodal").hidden=false;setTimeout(()=>$("pname").focus(),50)}
+$("uchip").onclick=()=>askName(NAMES[ME?.id]||"");
+$("pcancel").onclick=()=>{$("pmodal").hidden=true};
+$("pavbtn").onclick=$("pavpick").onclick=()=>$("pavfile").click();
+$("pavcam").onclick=()=>$("pavcamfile").click();
+$("pavdel").onclick=()=>{fotoNueva=null;fotoQuitar=true;setAv($("pavimg"),$("pavini"),"",$("pname").value);$("pavdel").hidden=true};
+function recorta(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const S=320,m=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=S;
+  c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(im.src);c.toBlob(b=>b?ok(b):no(),"image/jpeg",.88)};im.onerror=no;im.src=URL.createObjectURL(file)})}
+["pavfile","pavcamfile"].forEach(id=>$(id).addEventListener("change",async()=>{const f=$(id).files[0];$(id).value="";if(!f)return;
+  try{fotoNueva=await recorta(f);fotoQuitar=false;setAv($("pavimg"),$("pavini"),URL.createObjectURL(fotoNueva),"");$("pavdel").hidden=false;$("pst").textContent="Foto lista. Dale Guardar."}catch(e){$("pst").textContent="No se pudo abrir esa imagen."}}));
+$("pform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const n=$("pname").value.trim().replace(/\s+/g," ");
+  if(n.length<2){$("pst").textContent="Escribe tu nombre.";return}
+  $("psave").disabled=true;$("pst").textContent="Guardando…";
+  const fila={id:ME.id,nombre:n,email:ME.email,tipo:$("ptipo").value};
+  if(fotoNueva){const path=ME.id+"/avatar.jpg";
+    const up=await sb.storage.from("avatares").upload(path,fotoNueva,{upsert:true,contentType:"image/jpeg"});
+    if(up.error){$("psave").disabled=false;$("pst").textContent="No se pudo subir la foto: "+up.error.message+(/bucket/i.test(up.error.message)?" (corre perfil-foto.sql en Supabase)":"");return}
+    fila.foto=sb.storage.from("avatares").getPublicUrl(path).data.publicUrl+"?v="+Date.now()}
+  if(fotoQuitar){fila.foto=null;sb.storage.from("avatares").remove([ME.id+"/avatar.jpg"])}
+  const {error}=await sb.from("perfiles").upsert(fila);
+  $("psave").disabled=false;
+  if(error){$("pst").textContent=/schema cache|does not exist|Could not find/i.test(error.message)?"Falta crear la tabla de perfiles: corre perfiles-y-3h.sql en Supabase.":"No se pudo guardar el nombre: "+error.message;return}
+  NAMES[ME.id]=n;PERF[ME.id]={...(PERF[ME.id]||{}),...fila};$("hname").textContent=n;pintaAvatar();$("pst").textContent="";$("pmodal").hidden=true;render();metasTxt();analizar();
+});
+async function checkSession(session){
+  if(session&&ME&&appAbierta&&session.user.id===ME.id)return;
+  if(!session){showApp(false);return}
+  // ¿Este correo está autorizado?
+  const {data}=await sb.from("permitidos").select("email").limit(1);
+  if(!data||!data.length){
+    const mail=session.user?.email||"";
+    await sb.auth.signOut();showApp(false);
+    $("lst").textContent=`La cuenta ${mail} todavía no tiene acceso. Pide que la autoricen.`;return;
+  }
+  await loadProfile(session);
+  showApp(true);
+}
+$("gbtn").addEventListener("click",async()=>{
+  if(location.protocol==="file:"){$("lst").textContent="Abre la página desde su dirección web (Netlify o localhost), no como archivo.";return}
+  $("gbtn").disabled=true;$("lst").textContent="Abriendo Google…";
+  const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+  if(error){$("gbtn").disabled=false;$("lst").textContent="No se pudo abrir Google. Intenta de nuevo."}
+});
+$("out").onclick=async()=>{await sb.auth.signOut();rows=[];ALL=[];PERS=[];CUR=null;ME=null;$("pmodal").hidden=true;showApp(false)};
+
+// ---- Datos ----
+async function loadPersonas(){
+  const {data,error}=await sb.from("personas").select("*").order("creado");
+  if(error){$("empty").textContent="Falta crear la tabla de personas: corre personas.sql en Supabase.";PERS=[];return false}
+  PERS=data||[];
+  let saved=null;try{saved=localStorage.getItem("persona")}catch(e){}
+  CUR=PERS.find(p=>p.id===saved)?saved:(PERS[0]&&PERS[0].id)||null;
+  pbarRender();return true;
+}
+function pbarRender(){
+  $("psel").innerHTML=PERS.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join("")||`<option value="">Sin personas</option>`;
+  if(CUR)$("psel").value=CUR;
+  const p=PERS.find(x=>x.id===CUR);$("ptag").textContent=p?TIPO[p.tipo]:"";$("ptag").hidden=!p;$("pedit").hidden=!p;
+}
+function filtra(){rows=ALL.filter(r=>!r.usuario||(ME&&r.usuario===ME.id));render();metasTxt();analizar()}
+$("psel").addEventListener("change",()=>{CUR=$("psel").value;try{localStorage.setItem("persona",CUR)}catch(e){}pbarRender();filtra()});
+let sEditing=null;
+function askPersona(p){sEditing=p?p.id:null;$("stitle").textContent=p?"Editar persona":(PERS.length?"Nueva persona":"Agrega la primera persona");
+  $("sname").value=p?p.nombre:"";$("stipo").value=p?p.tipo:"general";$("sst").textContent="";$("scancel").hidden=!PERS.length;$("smodal").hidden=false;setTimeout(()=>$("sname").focus(),50)}
+$("padd").onclick=()=>askPersona(null);
+$("pedit").onclick=()=>askPersona(PERS.find(x=>x.id===CUR));
+$("scancel").onclick=()=>{$("smodal").hidden=true};
+$("sform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const n=$("sname").value.trim().replace(/\s+/g," "),tp=$("stipo").value;
+  if(n.length<2){$("sst").textContent="Escribe el nombre.";return}
+  $("ssave").disabled=true;$("sst").textContent="Guardando…";
+  const q=sEditing?sb.from("personas").update({nombre:n,tipo:tp}).eq("id",sEditing).select().single()
+                  :sb.from("personas").insert({nombre:n,tipo:tp}).select().single();
+  const {data,error}=await q;$("ssave").disabled=false;
+  if(error){$("sst").textContent="No se pudo guardar: "+error.message;return}
+  if(sEditing)PERS=PERS.map(x=>x.id===data.id?data:x);else PERS.push(data);
+  CUR=data.id;try{localStorage.setItem("persona",CUR)}catch(e){}
+  $("smodal").hidden=true;pbarRender();filtra();
+});
+
+async function load(){
+  await loadNames();
+  const {data,error}=await sb.from("lecturas").select("*").order("fecha",{ascending:false}).order("hora",{ascending:false});
+  if(error){$("empty").textContent="No se pudieron cargar las lecturas.";return}
+  ALL=data.map(r=>({...r,hora:(r.hora||"").slice(0,5)}));
+  const paths=[...new Set(ALL.map(r=>r.foto).filter(x=>x&&!FOTOS[x]))];
+  if(paths.length){const {data:su}=await sb.storage.from("fotos-lecturas").createSignedUrls(paths,3600*6);(su||[]).forEach(x=>{if(x.signedUrl)FOTOS[x.path]=x.signedUrl})}
+  filtra();
+}
+
+function render(){
+  const list=[...rows].sort((a,b)=>ts(b)-ts(a));
+  $("empty").textContent=list.length?"":"Sin lecturas todavía.";
+  $("tb").innerHTML=list.map(r=>{const[c,t]=estado(r);return `<tr><td>${esc(fdate(r.fecha))}</td><td style="white-space:nowrap">${esc(fhora(r.hora))}</td><td>${esc(MOM[r.momento]||r.momento)}${r.comida?" · "+esc(r.comida):""}${r.hora_comida?" (comió "+esc(fhora(r.hora_comida.slice(0,5)))+")":""}</td><td class="n">${esc(r.valor)}</td><td><span class="pill ${c}">${t}</span></td><td>${r.semana?esc(r.semana):""}</td><td>${r.foto&&FOTOS[r.foto]?`<button type="button" class="thumb" data-ver="${esc(r.foto)}"><img src="${esc(FOTOS[r.foto])}" alt="Foto del glucómetro"></button>`:""}</td><td>${esc(r.notas)}</td><td>${r.usuario&&NAMES[r.usuario]?`<span class="anot">${fotoDe(r.usuario)?`<img src="${esc(fotoDe(r.usuario))}" alt="">`:""}${esc(NAMES[r.usuario])}</span>`:""}</td><td style="white-space:nowrap"><button class="x" data-e="${esc(r.id)}">Editar</button><button class="x" data-del="${esc(r.id)}">Borrar</button></td></tr>`}).join("");
+  const L=list[0];
+  if(L){const[c,t]=estado(L);$("lnum").textContent=L.valor;$("lpill").innerHTML=`<span class="pill ${c}">${t}</span>`;$("lmeta").textContent=`${MOM[L.momento]||""} · ${fdate(L.fecha)} ${fhora(L.hora)}${L.semana?" · semana "+L.semana:""}`}
+  else{$("lnum").textContent="—";$("lpill").innerHTML="";$("lmeta").textContent="Sin lecturas."}
+  const wk=Date.now()-7*864e5,r7=list.filter(r=>ts(r)>=wk&&META[r.momento]);
+  $("sIn").textContent=r7.length?Math.round(100*r7.filter(r=>estado(r)[0]==="ok").length/r7.length)+"%":"—";
+  const avg=a=>a.length?Math.round(a.reduce((s,r)=>s+r.valor,0)/a.length):"—";
+  $("sAy").textContent=avg(list.filter(r=>r.momento==="ayunas"));
+  $("sPc").textContent=avg(list.filter(r=>r.momento==="1h"||r.momento==="2h"||r.momento==="3h"));
+  $("tm").innerHTML=Object.keys(MOM).map(k=>{const a=list.filter(r=>r.momento===k);if(!a.length)return"";const inm=META[k]?Math.round(100*a.filter(r=>estado(r)[0]==="ok").length/a.length)+"%":"—";return `<tr><td>${MOM[k]}</td><td>${a.length}</td><td>${avg(a)}</td><td>${Math.max(...a.map(r=>r.valor))}</td><td>${inm}</td></tr>`}).join("")||`<tr><td colspan="5" class="note">Sin datos.</td></tr>`;
+  const bad=list.filter(r=>ts(r)>=Date.now()-2*864e5&&estado(r)[0]==="bad");
+  $("alert").style.display=bad.length?"block":"none";
+  $("alert").textContent=bad.length?`${bad.length} lectura(s) fuera de rango seguro en los últimos 2 días (muy alta o muy baja). Llamar al médico o ir a emergencias si hay síntomas.`:"";
+  draw();
+}
+
+const svg=$("chart");
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const cut=days?Date.now()-days*864e5:0;
+  const pts=rows.filter(r=>ts(r)>=cut).sort((a,b)=>ts(a)-ts(b));
+  const m={l:40,r:12,t:12,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Sin lecturas en este periodo</text>`;return}
+  const t0=Math.min(...pts.map(ts)),t1=Math.max(...pts.map(ts)),span=Math.max(t1-t0,864e5);
+  const ymax=Math.max(200,...pts.map(r=>r.valor))+10,ymin=Math.min(60,...pts.map(r=>r.valor))-10;
+  const x=t=>m.l+(pts.length===1?iw/2:(t-t0)/span*iw),y=v=>m.t+ih-(v-ymin)/(ymax-ymin)*ih;
+  const col={ok:"var(--ok)",hi:"var(--hi)",bad:"var(--bad)",na:"var(--mut)"};
+  let g=`<rect x="${m.l}" y="${y(140)}" width="${iw}" height="${y(60)-y(140)}" fill="var(--okbg)" opacity=".55"/>`;
+  for(const v of [95,120,140,200]){g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--mut)" stroke-dasharray="4 4" opacity=".55"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`}
+  g+=`<polyline fill="none" stroke="var(--plum)" stroke-width="1.5" opacity=".35" points="${pts.map(r=>x(ts(r))+","+y(r.valor)).join(" ")}"/>`;
+  g+=pts.map(r=>{const[c]=estado(r);return `<circle cx="${x(ts(r))}" cy="${y(r.valor)}" r="5.5" fill="${col[c]}" stroke="var(--card)" stroke-width="2"><title>${esc(r.valor)} mg/dL · ${esc(MOM[r.momento]||"")} · ${esc(fdate(r.fecha))} ${esc(fhora(r.hora))}</title></circle>`}).join("");
+  if(pts.length>1){const n=W<520?3:6;for(let i=0;i<=n;i++){const t=t0+span*i/n,d=new Date(t);g+=`<text x="${x(t)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${pad(d.getDate())}/${pad(d.getMonth()+1)}</text>`}}
+  else{const d=new Date(t0);g+=`<text x="${x(t0)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${pad(d.getDate())}/${pad(d.getMonth()+1)}</text>`}
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+$("rng").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;days=+b.dataset.d;for(const x of $("rng").children)x.setAttribute("aria-pressed",x===b);draw()});
+
+function resetForm(){editing=null;horaAuto=true;$("f").reset();$("pimg").hidden=true;$("ptxt").textContent="Opcional: foto del glucómetro para guardarla en el historial.";$("preint").hidden=true;$("pquitar").hidden=true;$("ana").hidden=true;$("pcwrap").hidden=true;metasTxt();$("fecha").value=today();$("hora").value=now();$("ftitle").textContent="Nueva lectura";$("save").textContent="Guardar";$("cancel").hidden=true;try{const w=localStorage.getItem("semana");if(w)$("semana").value=w}catch(e){}}
+$("cancel").onclick=resetForm;
+
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const v=Number($("valor").value);if(!v)return;
+  const mr=momReal();
+  const data={tipo:myTipo(),valor:v,momento:mr,fecha:$("fecha").value,hora:$("hora").value,semana:myTipo()==="embarazo"&&$("semana").value?Number($("semana").value):null,hora_comida:DESPUES.includes(mr)?($("hcomida").value||null):null,comida:DESPUES.includes(mr)?($("comida").value||null):null,notas:$("notas").value.trim()||null};
+  try{localStorage.setItem("semana",$("semana").value)}catch(e){}
+  $("save").disabled=true;$("st").textContent="Guardando…";
+  if(!$("pimg").hidden&&$("pimg").src.startsWith("data:image/")){
+    try{const blob=await (await fetch($("pimg").src)).blob();
+      const path=ME.id+"/"+Date.now()+".jpg";
+      const up=await sb.storage.from("fotos-lecturas").upload(path,blob,{contentType:"image/jpeg"});
+      if(!up.error)data.foto=path;else $("st").textContent="Guardando sin foto ("+up.error.message+")…";
+    }catch(_){}}
+  const {error}=editing?await sb.from("lecturas").update(data).eq("id",editing):await sb.from("lecturas").insert(data);
+  $("save").disabled=false;
+  if(error){$("st").textContent="No se pudo guardar. Intenta de nuevo.";return}
+  $("st").textContent="Guardado.";borrarBorrador();resetForm();load();
+});
+
+$("tb").addEventListener("click",e=>{const v=e.target.closest("[data-ver]");if(v&&FOTOS[v.dataset.ver]){$("vimg").src=FOTOS[v.dataset.ver];$("vmodal").hidden=false}});
+$("vcerrar").onclick=()=>{$("vmodal").hidden=true};$("vmodal").addEventListener("click",e=>{if(e.target.id==="vmodal")$("vmodal").hidden=true});
+$("tb").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-e]"),del=e.target.closest("[data-del]");
+  if(ed){const r=rows.find(x=>x.id===ed.dataset.e);if(!r)return;editing=r.id;$("valor").value=r.valor;$("momento").value=r.momento;$("fecha").value=r.fecha;$("hora").value=r.hora;$("semana").value=r.semana||"";$("comida").value=r.comida||"";$("hcomida").value=(r.hora_comida||"").slice(0,5);difComida();$("notas").value=r.notas||"";$("ftitle").textContent="Editar lectura";$("save").textContent="Guardar cambios";$("cancel").hidden=false;location.hash="#registrar";return}
+  if(del){if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent="¿Seguro?";setTimeout(()=>{del.dataset.sure="";del.textContent="Borrar"},4000);return}
+    const fr=(rows.find(x=>x.id===del.dataset.del)||{}).foto;const {error}=await sb.from("lecturas").delete().eq("id",del.dataset.del);if(!error&&fr)sb.storage.from("fotos-lecturas").remove([fr]);
+    if(error)$("cst").textContent="No se pudo borrar.";else load()}
+});
+
+$("copy").addEventListener("click",async()=>{
+  const list=[...rows].sort((a,b)=>ts(a)-ts(b));
+  const txt="Control de glucosa – "+(NAMES[ME?.id]||"")+"\n"+list.map(r=>`${fdate(r.fecha)} ${fhora(r.hora)} · ${MOM[r.momento]||""} · ${r.valor} mg/dL · ${estado(r)[1]}${r.semana?" · sem "+r.semana:""}${r.notas?" · "+r.notas:""}`).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("cst").textContent="Copiado. Pégalo en WhatsApp para el médico."}catch(e){$("cst").textContent="No se pudo copiar."}
+});
+
+// Recargar al volver a la pestaña (por si la otra persona anotó algo)
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("app").style.display==="block")load()});
+
+// ---- Leer con foto ----
+$("valor").addEventListener("input",analizar);
+$("pbtn").onclick=()=>$("pfile").click();
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok(c.toDataURL("image/jpeg",.85))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+$("pfile").addEventListener("change",async()=>{
+  const f=$("pfile").files[0];$("pfile").value="";if(!f)return;
+  let url;try{url=await shrink(f)}catch(e){$("ptxt").textContent="No se pudo abrir la foto.";return}
+  $("pimg").src=url;$("pimg").hidden=false;$("ptxt").textContent="Foto lista. Se guardará con la lectura en el historial.";$("pquitar").hidden=false;guardarBorrador();
+});
+let ultimaFoto=null;
+$("preint").onclick=()=>{if(ultimaFoto)leerFoto(ultimaFoto)};
+$("pquitar").onclick=()=>{$("pimg").hidden=true;$("pimg").removeAttribute("src");$("pquitar").hidden=true;$("ptxt").textContent="Opcional: foto del glucómetro para guardarla en el historial.";guardarBorrador()};
+async function leerFoto(url){ultimaFoto=url;$("preint").hidden=true;
+  $("pbtn").disabled=true;$("ptxt").textContent="Leyendo la pantalla…";
+  const {data,error}=await sb.functions.invoke("leer-glucometro",{body:{image:url.split(",")[1],mime:"image/jpeg"}});
+  $("pbtn").disabled=false;
+  if(error){let m="No se pudo leer la foto.",st=error.context&&error.context.status;
+    try{const j=await error.context.json();if(j&&j.error)m=/ocupada/.test(j.error)?j.error+".":m+" ("+j.error+(j.detalle?": "+String(j.detalle).slice(0,160):"")+")"}catch(_){
+      if(st===404||error.name==="FunctionsFetchError"||error.name==="FunctionsRelayError")m+=" (la función leer-glucometro no está publicada en Supabase)";
+      else if(st)m+=" (error "+st+")"}
+    $("ptxt").textContent=m+" Puedes reintentar o escribir el número a mano.";$("preint").hidden=false;return}
+  if(!data.es_glucometro){$("ptxt").textContent="No parece un glucómetro. Intenta otra foto de frente a la pantalla.";return}
+  if(data.mensaje_pantalla&&!data.valor_mgdl){$("ptxt").textContent=`La pantalla dice "${data.mensaje_pantalla}". `+(/hi/i.test(data.mensaje_pantalla)?"Significa muy alto (fuera del rango del aparato): buscar atención médica.":/lo/i.test(data.mensaje_pantalla)?"Significa muy bajo: tomar azúcar rápida y buscar ayuda.":"Revisa el manual del aparato.");return}
+  if(!data.valor_mgdl){$("ptxt").textContent=(data.nota||"No se ve claro el número.")+" Toma otra foto sin reflejo.";return}
+  $("valor").value=data.valor_mgdl;
+  let t=`Leí ${data.valor_mgdl} mg/dL`+(/mmol/i.test(data.unidad)?` (${data.valor_original} mmol/L)`:"")+` · confianza ${data.confianza}.`;
+  if(data.confianza==="baja")t+=" Revisa que el número sea correcto.";
+  if(data.nota)t+=" "+data.nota;
+  $("ptxt").textContent=t+" Elige el momento y guarda.";
+  analizar();guardarBorrador();$("momento").focus();
+}
+
+// ---- Tiempo desde la comida ----
+function minDesdeComida(){const hc=$("hcomida").value,h=$("hora").value;if(!hc||!h)return null;
+  const toM=x=>{const[a,b]=x.split(":").map(Number);return a*60+b};let d=toM(h)-toM(hc);if(d<0)d+=1440;return d}
+function momReal(){return $("momento").value}
+const DESPUES=["1h","2h","3h"];
+function difComida(){$("pcwrap").hidden=!DESPUES.includes($("momento").value);analizar()}
+$("momento").addEventListener("change",difComida);
+
+// ---- Borrador: lo escrito no se pierde si sale de la página ----
+const BK="borrador-lectura";
+function guardarBorrador(){if(editing)return;const d={valor:$("valor").value,momento:$("momento").value,comida:$("comida").value,hcomida:$("hcomida").value,notas:$("notas").value,semana:$("semana").value,
+  fecha:horaAuto?null:$("fecha").value,hora:horaAuto?null:$("hora").value,foto:$("pimg").hidden?null:$("pimg").src,ptxt:$("ptxt").textContent,t:Date.now()};
+  try{if(!d.valor&&!d.notas&&!d.hcomida)localStorage.removeItem(BK);else localStorage.setItem(BK,JSON.stringify(d))}catch(e){try{d.foto=null;localStorage.setItem(BK,JSON.stringify(d))}catch(_){}}}
+function borrarBorrador(){try{localStorage.removeItem(BK)}catch(e){}}
+function restaurarBorrador(){let d=null;try{d=JSON.parse(localStorage.getItem(BK)||"null")}catch(e){}
+  if(!d||Date.now()-d.t>6*3600e3){borrarBorrador();return}
+  $("valor").value=d.valor||"";$("momento").value=d.momento||"ayunas";if(!$("momento").value)$("momento").value="ayunas";$("comida").value=d.comida||"";$("hcomida").value=d.hcomida||"";$("notas").value=d.notas||"";if(d.semana)$("semana").value=d.semana;
+  if(d.fecha&&d.hora){horaAuto=false;$("fecha").value=d.fecha;$("hora").value=d.hora}
+  if(d.foto&&d.foto.startsWith("data:image/")){$("pimg").src=d.foto;$("pimg").hidden=false;$("pquitar").hidden=false}
+  $("ptxt").textContent=d.valor?"Se recuperó la lectura que estaba escribiendo.":(d.ptxt||"");
+  difComida();analizar()}
+$("f").addEventListener("input",guardarBorrador);$("f").addEventListener("change",guardarBorrador);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)guardarBorrador()});
+window.addEventListener("pagehide",guardarBorrador);
+
+// ---- Reloj del dispositivo ----
+let horaAuto=true;
+function tick(){
+  const d=new Date();
+  const txt=d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})+" · "+d.toLocaleTimeString("es",{hour:"numeric",minute:"2-digit",hour12:true});
+  if(horaAuto&&!editing){if($("fecha").value!==today())$("fecha").value=today();if($("hora").value!==now())$("hora").value=now();
+    $("clk").innerHTML="Hora de este dispositivo: <b>"+esc(txt)+"</b>";$("clkbtn").hidden=true}
+  else{$("clk").innerHTML="Hora escrita a mano · ahora son <b>"+esc(d.toLocaleTimeString("es",{hour:"numeric",minute:"2-digit",hour12:true}))+"</b>";$("clkbtn").hidden=!!editing}
+}
+["fecha","hora"].forEach(id=>$(id).addEventListener("input",()=>{horaAuto=false;tick()}));
+$("clkbtn").onclick=()=>{horaAuto=true;tick()};
+setInterval(tick,1000);tick();
+
+// ---- Reporte PDF ----
+function chartSVG(pts,W,H){
+  if(!pts.length)return "";
+  const m={l:36,r:10,t:10,b:22},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const t0=Math.min(...pts.map(ts)),t1=Math.max(...pts.map(ts)),span=Math.max(t1-t0,864e5);
+  const ymax=Math.max(200,...pts.map(r=>r.valor))+10,ymin=Math.min(60,...pts.map(r=>r.valor))-10;
+  const x=t=>m.l+(pts.length===1?iw/2:(t-t0)/span*iw),y=v=>m.t+ih-(v-ymin)/(ymax-ymin)*ih;
+  const col={ok:"#0f7b6c",hi:"#b45309",bad:"#b42318",na:"#888"};
+  let g="";for(const v of [70,100,140,180]){g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="#bbb" stroke-dasharray="3 3"/><text x="${m.l-4}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#666">${v}</text>`}
+  g+=`<polyline fill="none" stroke="#a3141b" stroke-opacity=".35" points="${pts.map(r=>x(ts(r))+","+y(r.valor)).join(" ")}"/>`;
+  g+=pts.map(r=>`<circle cx="${x(ts(r))}" cy="${y(r.valor)}" r="3.5" fill="${col[estado(r)[0]]}"/>`).join("");
+  for(let i=0;i<=5;i++){const d=new Date(t0+span*i/5);g+=`<text x="${x(t0+span*i/5)}" y="${H-6}" text-anchor="middle" font-size="9" fill="#666">${pad(d.getDate())}/${pad(d.getMonth()+1)}</text>`}
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+function reporte(){
+  const p={nombre:NAMES[ME?.id]||ME?.email||"",tipo:myTipo()};
+  const D=30,cut=Date.now()-D*864e5,list=rows.filter(r=>ts(r)>=cut).sort((a,b)=>ts(a)-ts(b));
+  const conMeta=list.filter(r=>T[r.tipo||p.tipo]&&T[r.tipo||p.tipo][r.momento]);
+  const pct=conMeta.length?Math.round(100*conMeta.filter(r=>estado(r)[0]==="ok").length/conMeta.length)+"%":"—";
+  const avg=a=>a.length?Math.round(a.reduce((s,r)=>s+r.valor,0)/a.length):"—";
+  const hoy=new Date().toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
+  const fuera=list.filter(r=>["hi","bad"].includes(estado(r)[0]));
+  const porMom=Object.keys(MOM).map(k=>{const a=list.filter(r=>r.momento===k);if(!a.length)return"";const t=T[p.tipo][k];
+    return `<tr><td>${MOM[k]}</td><td>${a.length}</td><td>${avg(a)}</td><td>${Math.min(...a.map(r=>r.valor))}</td><td>${Math.max(...a.map(r=>r.valor))}</td><td>${t?t.txt:"—"}</td></tr>`}).join("");
+  $("report").innerHTML=`
+    <h1>Reporte de glucosa</h1>
+    <p class="sub"><b>${esc(p.nombre)}</b> · ${TIPO[p.tipo]} · últimos ${D} días · generado el ${esc(hoy)}${NAMES[ME?.id]?" por "+esc(NAMES[ME.id]):""}</p>
+    <div class="kp"><div><b>${list.length}</b><span>lecturas</span></div><div><b>${pct}</b><span>en meta</span></div>
+      <div><b>${avg(list.filter(r=>r.momento==="ayunas"))}</b><span>promedio en ayunas</span></div>
+      <div><b>${avg(list.filter(r=>["1h","2h","3h"].includes(r.momento)))}</b><span>promedio después de comer</span></div></div>
+    ${chartSVG(list,720,220)}
+    <h2>Resumen por momento (mg/dL)</h2>
+    <table><thead><tr><th>Momento</th><th>Lecturas</th><th>Promedio</th><th>Mínima</th><th>Máxima</th><th>Meta</th></tr></thead><tbody>${porMom||'<tr><td colspan="6">Sin lecturas</td></tr>'}</tbody></table>
+    <h2>Lecturas fuera de meta (${fuera.length})</h2>
+    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Notas</th></tr></thead><tbody>${fuera.map(r=>`<tr><td>${esc(fdate(r.fecha))}</td><td>${esc(fhora(r.hora))}</td><td>${esc(MOM[r.momento]||"")}${r.comida?" · "+esc(r.comida):""}</td><td><b>${esc(r.valor)}</b></td><td>${estado(r)[1]}</td><td>${esc(r.notas)}</td></tr>`).join("")||'<tr><td colspan="6">Ninguna</td></tr>'}</tbody></table>
+    <h2>Todas las lecturas</h2>
+    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Notas</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(fdate(r.fecha))}</td><td>${esc(fhora(r.hora))}</td><td>${esc(MOM[r.momento]||"")}${r.comida?" · "+esc(r.comida):""}${r.hora_comida?" (comió "+esc(fhora(r.hora_comida.slice(0,5)))+")":""}</td><td>${esc(r.valor)}</td><td>${estado(r)[1]}</td><td>${esc(r.notas)}</td></tr>`).join("")||'<tr><td colspan="6">Sin lecturas</td></tr>'}</tbody></table>
+    <p class="foot">Metas de referencia: American Diabetes Association (Standards of Care). Este reporte es un registro personal y no reemplaza la evaluación médica.</p>`;
+  const old=document.title;document.title=`Reporte glucosa ${p.nombre} ${today()}`;
+  setTimeout(()=>{window.print();document.title=old},50);
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-rep]"))reporte()});
+
+// ---- App instalable ----
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// ---- Menú ----
+const VIEWS=["registrar","historial","analisis","comidas"];
+const EXTRA={
+  general:["Comer a horas parecidas cada día y no saltarse el desayuno.","Llenar primero el plato de verduras, luego proteína, y al final las harinas.","Moverse: 30 minutos de caminata la mayoría de los días."],
+  diabetes:["Repartir las harinas parecido en cada comida; no comer muchas en un solo tiempo.","Si usa insulina o pastillas, no saltarse comidas (puede bajar la glucosa).","Medirse 2 horas después de una comida nueva para ver cómo le afecta.","Tener a mano azúcar rápida (jugo o caramelos) por si baja de 70."],
+  embarazo:["Hacer 3 comidas y 2 o 3 meriendas al día, sin pasar muchas horas sin comer.","En el desayuno la glucosa sube más: preferir huevo, frijoles y 1 tortilla antes que pan dulce o cereal.","Una merienda pequeña antes de dormir con proteína (queso, huevo, yogur natural) ayuda a la glucosa de la mañana.","No hacer dietas estrictas: el bebé necesita energía. El plan exacto lo da su médico o nutricionista."]};
+function comidasTxt(){const tp=myTipo();$("cTipo").textContent="Recomendaciones para: "+TIPO[tp];$("cExtraT").textContent="Para "+TIPO[tp].toLowerCase();
+  $("cExtra").innerHTML=EXTRA[tp].map(x=>`<li>${esc(x)}</li>`).join("")}
+function go(){let v=(location.hash||"#registrar").slice(1);
+  if(v==="perfil"){askName(NAMES[ME?.id]||"");v=window._lastView||"registrar";history.replaceState(null,"","#"+v)}
+  if(!VIEWS.includes(v))v="registrar";window._lastView=v;
+  document.querySelectorAll(".view").forEach(el=>el.hidden=el.dataset.view!==v);
+  document.querySelectorAll("#menu a").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="analisis")requestAnimationFrame(draw);if(v==="comidas")comidasTxt();window.scrollTo(0,0)}
+window.addEventListener("hashchange",go);
+$("menu").addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.dataset.v==="perfil"){e.preventDefault();askName(NAMES[ME?.id]||"")}});
+go();
+
+sb.auth.getSession().then(({data})=>checkSession(data.session));
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_IN"&&!ME)checkSession(session)});
+}
+</script>
+</body>
+</html>
