@@ -1,4 +1,4 @@
-# Glucosa
+# OPK-GLUCOSA
 
 Aplicación web para llevar el control de la glucosa: registro de lecturas, metas según el tipo de control (general, diabetes o embarazo), historial con foto del glucómetro, gráfica, ideas de comidas y reporte PDF para el médico.
 

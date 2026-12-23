@@ -1,7 +1,7 @@
 // Service worker de Glucosa: guarda la app para abrir rápido.
 // Los datos (Supabase) siempre van por internet.
-const CACHE = "glucosa-v2";
-const APP = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "glucosa-v5";
+const APP = ["./", "./index.html", "./manifest.json", "./icon-192.png?v=3", "./logo-gota.png", "./icon-512.png?v=3"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
@@ -23,7 +23,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Glucosa", {
+  e.waitUntil(self.registration.showNotification(d.title || "OPK-GLUCOSA", {
     body: d.body || "Es hora de tu recordatorio.",
     icon: "icon-192.png",
     badge: "icon-192.png",

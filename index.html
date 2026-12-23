@@ -6,13 +6,13 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#a3141b">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Glucosa">
+<meta name="apple-mobile-web-app-title" content="OPK-GLUCOSA">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Inicio</title>
+<title>OPK-GLUCOSA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
@@ -30,7 +30,9 @@ button,a,select,input{touch-action:manipulation}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-height:44px;display:flex;align-items:center}
 #login .hero{padding-top:calc(clamp(28px,6vw,72px) + env(safe-area-inset-top))}
 .top .in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.top h1{margin:0;font-size:22px;line-height:1.1}.top small{opacity:.8;font-size:13px}
+.top h1{margin:0;font-size:18px;line-height:1.1;white-space:nowrap}.brandh{flex:none}
+@media(min-width:701px) and (max-width:1000px){.menu a svg,.top .uchip #hname{display:none}.menu a{padding:8px}.top .uchip{padding:4px}}
+.top small{opacity:.8;font-size:13px}
 .top button{background:rgba(255,255,255,.15);color:#fff;min-height:36px;padding:6px 12px;font-size:14px}
 .menu{display:flex;gap:4px;margin-left:auto;margin-right:8px}
 .menu a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;opacity:.8}
@@ -71,15 +73,17 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
   #report{display:block!important}
 }
 #report h1{font-size:20pt;margin:0 0 2px;color:#a3141b}#report .sub{color:#555;margin:0 0 12px;font-size:10pt}
+#report .rh{display:flex;align-items:center;gap:14px}#report .rh img{width:80px;height:80px;flex:none}#report .rh .sub{margin:0}
 #report .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
 #report .kp div{border:1px solid #ddd;border-radius:6px;padding:8px}#report .kp b{display:block;font-size:16pt}
 #report .kp span{font-size:9pt;color:#555}
 #report table{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:6px}
 #report th,#report td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}
 #report th{background:#f3f3f3}
+#report td{vertical-align:top}#report .qc{width:38%;overflow-wrap:anywhere;white-space:pre-line}
 #report h2{font-size:13pt;margin:14px 0 4px}
 #report .foot{margin-top:12px;font-size:8.5pt;color:#666}
-#report tr{break-inside:avoid}
+#report tr,#report svg{break-inside:avoid}#report h2{break-after:avoid}
 .brandh{display:flex;align-items:center;gap:10px}.mark2{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
 .av{position:relative;width:32px;height:32px;border-radius:50%;background:#f5c842;color:#7a0a10;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;overflow:visible}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -107,6 +111,16 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .avrow input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--plum)}
 .avadd{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;margin-top:12px}
 @media(max-width:600px){.avrow{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.avrow [data-f=texto]{grid-column:1/-1;order:4}.avadd{grid-template-columns:100px minmax(0,1fr)}.avadd button{grid-column:1/-1}}
+.modal .xbox{max-width:460px;max-height:calc(100dvh - 40px);overflow-y:auto}
+.xh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--mut)}
+.xms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.xms label{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:500;line-height:1.25;cursor:pointer}
+.xms label:has(:checked){border-color:var(--plum)}
+.xms input{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--plum)}
+.xms span{flex:1}.xms small{color:var(--mut);font-size:13px}
+.xf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#xmodal button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:420px){.xms{grid-template-columns:minmax(0,1fr)}}
 .modal h3{margin:0;font-size:22px}.modal p{margin:0;color:var(--mut);font-size:14px}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 h2{font-size:18px;margin:0 0 12px}
@@ -159,19 +173,28 @@ section{margin-top:16px}
 #login{display:none}
 #splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:40}
 #splash .sp{display:grid;justify-items:center;gap:14px;color:var(--plum);font-weight:700;font-size:20px}
-#splash .dot{width:56px;height:56px;border-radius:16px;background:var(--plum);display:grid;place-items:center;animation:lat 1.1s ease-in-out infinite}
-@keyframes lat{50%{transform:scale(.88)}}
-@media(prefers-reduced-motion:reduce){#splash .dot{animation:none}}
+#splash .sp{gap:6px!important}
+.gota{fill:#C1121F;animation:gota 1.8s infinite backwards}
+.onda{fill:none;stroke:#C1121F;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:onda 1.8s infinite backwards}
+.lat{transform-box:fill-box;transform-origin:center;animation:lat 1.2s ease-in-out infinite}
+@keyframes gota{0%{transform:translateY(-8px) scale(.6)}40%{transform:translateY(14px) scale(1,1.25);animation-timing-function:cubic-bezier(.5,0,.9,.6)}78%{transform:translateY(var(--cae,100px)) scale(.9,1.2);opacity:1}79%,100%{transform:translateY(var(--cae,100px)) scale(.9,1.2);opacity:0}}
+@keyframes onda{0%,77%{transform:scale(0);opacity:0}78%{transform:scale(.2);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes lat{0%,30%,100%{transform:scale(1)}12%{transform:scale(1.05)}}
+.lg{background:none!important;border-radius:0!important;width:42px!important;height:42px!important;margin:-4px 0}.lg img{width:100%;height:100%;display:block}
+.lg{position:relative}.gm{position:absolute;left:0;top:0;width:100%;overflow:visible;pointer-events:none}
+.gm path{fill:#c1121f;stroke:#fff;stroke-width:1;animation:gotita 2.4s infinite backwards}
+@keyframes gotita{0%{transform:scale(0)}45%{transform:scale(1);animation-timing-function:cubic-bezier(.5,0,.9,.6)}80%{transform:translateY(13px);opacity:1}92%,100%{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gota,.onda,.lat{animation:none}.gm{display:none}.onda{display:none}}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 </head>
 <body>
 
-<div id="splash"><div class="sp"><div class="dot"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg></div>Glucosa</div></div>
+<div id="splash"><div class="sp"><svg class="lgs" viewBox="0 -24 200 294" width="200" height="294" aria-hidden="true"><g transform="translate(66 148)" style="--cae:110px"><path class="gota" style="animation-delay:-1.80s" d="M0-9C3.6-3 6 .4 6 4A6 6 0 0 1-6 4C-6 .4-3.6-3 0-9Z"/></g><ellipse class="onda" style="animation-delay:-1.80s" cx="66" cy="262" rx="13" ry="3.5"/><g transform="translate(100 157)" style="--cae:101px"><path class="gota" style="animation-delay:-1.35s" d="M0-9C3.6-3 6 .4 6 4A6 6 0 0 1-6 4C-6 .4-3.6-3 0-9Z"/></g><ellipse class="onda" style="animation-delay:-1.35s" cx="100" cy="262" rx="13" ry="3.5"/><g transform="translate(132 149)" style="--cae:109px"><path class="gota" style="animation-delay:-0.90s" d="M0-9C3.6-3 6 .4 6 4A6 6 0 0 1-6 4C-6 .4-3.6-3 0-9Z"/></g><ellipse class="onda" style="animation-delay:-0.90s" cx="132" cy="262" rx="13" ry="3.5"/><g transform="translate(84 155)" style="--cae:103px"><path class="gota" style="animation-delay:-0.55s" d="M0-9C3.6-3 6 .4 6 4A6 6 0 0 1-6 4C-6 .4-3.6-3 0-9Z"/></g><ellipse class="onda" style="animation-delay:-0.55s" cx="84" cy="262" rx="13" ry="3.5"/><g transform="translate(116 155)" style="--cae:103px"><path class="gota" style="animation-delay:-1.60s" d="M0-9C3.6-3 6 .4 6 4A6 6 0 0 1-6 4C-6 .4-3.6-3 0-9Z"/></g><ellipse class="onda" style="animation-delay:-1.60s" cx="116" cy="262" rx="13" ry="3.5"/><image class="lat" href="icon-192.png?v=3" x="6.7" y="-16.3" width="186.7" height="186.7"/></svg>OPK-GLUCOSA</div></div>
 <div id="login">
   <div class="hero">
-    <div class="brand"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg></span>Glucosa</div>
+    <div class="brand"><span class="mark lg"><img src="logo-gota.png" alt=""><svg class="gm" viewBox="0 0 36 60" aria-hidden="true"><g transform="translate(12.5 32.6) scale(.72)"><path style="animation-delay:-2.2s" d="M0-1C1.7 1.6 2.8 3.2 2.8 5A2.8 2.8 0 0 1-2.8 5C-2.8 3.2-1.7 1.6 0-1Z"/></g><g transform="translate(18.3 34) scale(.72)"><path style="animation-delay:-0.7s" d="M0-1C1.7 1.6 2.8 3.2 2.8 5A2.8 2.8 0 0 1-2.8 5C-2.8 3.2-1.7 1.6 0-1Z"/></g><g transform="translate(23.8 32.5) scale(.72)"><path style="animation-delay:-1.5s" d="M0-1C1.7 1.6 2.8 3.2 2.8 5A2.8 2.8 0 0 1-2.8 5C-2.8 3.2-1.7 1.6 0-1Z"/></g></svg></span>OPK-GLUCOSA</div>
     <div>
       <h2>Control de glucosa</h2>
       <p>Toma una foto al glucómetro, guarda la lectura y mira si está en meta.</p>
@@ -240,10 +263,20 @@ section{margin-top:16px}
   <img id="vimg" alt="Foto del glucómetro" style="width:100%;border-radius:10px;max-height:70vh;object-fit:contain;background:#000">
   <button type="button" id="vcerrar">Cerrar</button></div></div>
 
+<div class="modal" id="xmodal" hidden><div class="box2 xbox" role="dialog" aria-modal="true" aria-labelledby="xtitle">
+  <h3 id="xtitle">Exportar lecturas</h3>
+  <div class="xh"><span>¿Qué lecturas quieres?</span><button type="button" class="link2" id="xtodos">Quitar todas</button></div>
+  <div class="xms" id="xms"></div>
+  <label>Periodo<select id="xper"><option value="0">Todo el historial</option><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option><option value="30">Últimos 30 días</option><option value="r">Fechas que yo elija</option></select></label>
+  <div class="xf"><label>Desde<input type="date" id="xdesde"></label><label>Hasta<input type="date" id="xhasta"></label></div>
+  <div class="status" id="xst" aria-live="polite"></div>
+  <div class="row"><button type="button" id="xpdf">Reporte PDF</button><button type="button" class="ghost" id="copy">Copiar texto</button><button type="button" class="ghost" id="xcerrar">Cancelar</button></div>
+</div></div>
+
 <div id="report" aria-hidden="true"></div>
 
 <div id="app">
-  <header class="top"><div class="in"><div class="brandh"><span class="mark2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/></svg></span><h1>Glucosa</h1></div><nav class="menu" id="menu" aria-label="Menú">
+  <header class="top"><div class="in"><div class="brandh"><span class="mark2 lg"><img src="logo-gota.png" alt=""><svg class="gm" viewBox="0 0 36 60" aria-hidden="true"><g transform="translate(12.5 32.6) scale(.72)"><path style="animation-delay:-2.2s" d="M0-1C1.7 1.6 2.8 3.2 2.8 5A2.8 2.8 0 0 1-2.8 5C-2.8 3.2-1.7 1.6 0-1Z"/></g><g transform="translate(18.3 34) scale(.72)"><path style="animation-delay:-0.7s" d="M0-1C1.7 1.6 2.8 3.2 2.8 5A2.8 2.8 0 0 1-2.8 5C-2.8 3.2-1.7 1.6 0-1Z"/></g><g transform="translate(23.8 32.5) scale(.72)"><path style="animation-delay:-1.5s" d="M0-1C1.7 1.6 2.8 3.2 2.8 5A2.8 2.8 0 0 1-2.8 5C-2.8 3.2-1.7 1.6 0-1Z"/></g></svg></span><h1>OPK-GLUCOSA</h1></div><nav class="menu" id="menu" aria-label="Menú">
       <a href="#registrar" data-v="registrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Registrar</span></a>
       <a href="#historial" data-v="historial"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Historial</span></a>
       <a href="#comidas" data-v="comidas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h8"/></svg><span>Comidas</span></a>
@@ -317,7 +350,7 @@ section{margin-top:16px}
 
     <div class="view" data-view="analisis">
     <section class="card" style="margin-top:0">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Gráfica <button type="button" class="ghost sm" data-rep style="margin-left:8px">Reporte PDF</button></h2>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Gráfica <button type="button" class="ghost sm" data-rep style="margin-left:8px">Exportar</button></h2>
         <div class="tabs" id="rng"><button data-d="7" aria-pressed="false">7 días</button><button data-d="14" aria-pressed="true">14 días</button><button data-d="30" aria-pressed="false">30 días</button><button data-d="0" aria-pressed="false">Todo</button></div></div>
       <div class="fig"><svg id="chart" role="img" aria-label="Gráfica de glucosa"></svg></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>En meta</span><span><i style="background:var(--hi)"></i>Alto o bajo</span><span><i style="background:var(--bad)"></i>Muy alto / muy bajo</span></div>
@@ -402,7 +435,7 @@ section{margin-top:16px}
     </section>
 
     <section class="card view" data-view="historial" style="margin-top:0">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Historial</h2><div class="row"><button class="ghost" id="copy" type="button">Copiar</button><button type="button" class="rep" data-rep>Reporte PDF</button></div></div>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Historial</h2><div class="row"><button type="button" data-rep>Exportar</button></div></div>
       <div class="status" id="cst" aria-live="polite"></div>
       <table class="stack"><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Semana</th><th>Foto</th><th>Notas</th><th></th></tr></thead><tbody id="tb"></tbody></table>
       <p class="note" id="empty">Cargando…</p>
@@ -465,7 +498,9 @@ let rows=[],editing=null,days=14;
 
 // ---- Sesión ----
 let appAbierta=false;
-async function showApp(on){$("splash").hidden=true;$("login").style.display=on?"none":"grid";$("app").style.display=on?"block":"none";if(on){if(!appAbierta){appAbierta=true;resetForm();restaurarBorrador()}await load();if(location.hash==="#avisos"){avEstado();avCargar()}}else appAbierta=false}
+// La animación del logo se ve al menos 2 segundos al abrir
+function quitaSplash(){const f=matchMedia("(prefers-reduced-motion:reduce)").matches?0:2000-performance.now();setTimeout(()=>{$("splash").hidden=true},Math.max(0,f))}
+async function showApp(on){quitaSplash();$("login").style.display=on?"none":"grid";$("app").style.display=on?"block":"none";if(on){if(!appAbierta){appAbierta=true;resetForm();restaurarBorrador()}await load();if(location.hash==="#avisos"){avEstado();avCargar()}}else appAbierta=false}
 let FOTOS={};
 let ME=null,NAMES={},PERF={},PERS=[],CUR=null,ALL=[];
 async function loadNames(){
@@ -646,10 +681,38 @@ $("tb").addEventListener("click",async e=>{
     if(error)$("cst").textContent="No se pudo borrar.";else load()}
 });
 
+// ---- Exportar con filtros ----
+let xSel=new Set(Object.keys(MOM));
+function xPeriodo(){ // lecturas entre Desde y Hasta, sin filtrar por momento
+  const d=$("xdesde").value,h=$("xhasta").value;return rows.filter(r=>(!d||r.fecha>=d)&&(!h||r.fecha<=h))}
+function xFechas(){ // el periodo elegido llena Desde y Hasta
+  const p=$("xper").value;if(p==="r")return;
+  const fs=rows.map(r=>r.fecha).sort(),hoy=today();
+  if(+p){const d=new Date();d.setDate(d.getDate()-p+1);$("xdesde").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());$("xhasta").value=hoy}
+  else{$("xdesde").value=fs[0]||hoy;$("xhasta").value=fs.length&&fs[fs.length-1]>hoy?fs[fs.length-1]:hoy}}
+function xLista(){return xPeriodo().filter(r=>xSel.has(r.momento)).sort((a,b)=>ts(a)-ts(b))}
+function xTxtMom(){return xSel.size===Object.keys(MOM).length?"":Object.keys(MOM).filter(k=>xSel.has(k)).map(k=>MOM[k]).join(", ")}
+function xTxtPer(){const d=$("xdesde").value,h=$("xhasta").value;
+  return d&&h?(d===h?"del "+fdate(d):`del ${fdate(d)} al ${fdate(h)}`):d?"desde el "+fdate(d):h?"hasta el "+fdate(h):"todo el historial"}
+function xPinta(){
+  const per=xPeriodo(),d=$("xdesde").value,h=$("xhasta").value,mal=d&&h&&d>h,n=xLista().length;
+  for(const l of $("xms").children){const i=l.querySelector("input");i.checked=xSel.has(i.value);l.querySelector("small").textContent=per.filter(r=>r.momento===i.value).length}
+  $("xtodos").textContent=xSel.size===Object.keys(MOM).length?"Quitar todas":"Marcar todas";
+  $("xst").textContent=mal?"La fecha «Desde» debe ser antes que «Hasta».":!xSel.size?"Marca al menos una opción.":n?`Se ${n===1?"exportará 1 lectura":"exportarán "+n+" lecturas"}.`:"No hay lecturas con estos filtros.";
+  $("xpdf").disabled=$("copy").disabled=!n}
+$("xms").innerHTML=Object.keys(MOM).map(k=>`<label><input type="checkbox" value="${k}"><span>${MOM[k]}</span><small></small></label>`).join("");
+$("xms").addEventListener("change",e=>{e.target.checked?xSel.add(e.target.value):xSel.delete(e.target.value);xPinta()});
+$("xtodos").onclick=()=>{xSel=new Set(xSel.size===Object.keys(MOM).length?[]:Object.keys(MOM));xPinta()};
+$("xper").addEventListener("change",()=>{xFechas();xPinta()});
+for(const i of ["xdesde","xhasta"])$(i).addEventListener("change",()=>{$("xper").value="r";xPinta()});
+$("xcerrar").onclick=()=>{$("xmodal").hidden=true};
+$("xmodal").addEventListener("click",e=>{if(e.target.id==="xmodal")$("xmodal").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("xmodal").hidden=true});
+$("xpdf").onclick=()=>{$("xmodal").hidden=true;reporte()};
 $("copy").addEventListener("click",async()=>{
-  const list=[...rows].sort((a,b)=>ts(a)-ts(b));
-  const txt="Control de glucosa – "+(NAMES[ME?.id]||"")+"\n"+list.map(r=>`${fdate(r.fecha)} ${fhora(r.hora)} · ${MOM[r.momento]||""} · ${r.valor} mg/dL · ${estado(r)[1]}${r.semana?" · sem "+r.semana:""}${r.notas?" · "+r.notas:""}`).join("\n");
-  try{await navigator.clipboard.writeText(txt);$("cst").textContent="Copiado. Pégalo en WhatsApp para el médico."}catch(e){$("cst").textContent="No se pudo copiar."}
+  const list=xLista(),fm=xTxtMom();
+  const txt="Control de glucosa – "+(NAMES[ME?.id]||"")+"\n"+(fm?"Solo: "+fm+"\n":"")+"Periodo: "+xTxtPer()+"\n"+list.map(r=>`${fdate(r.fecha)} ${fhora(r.hora)} · ${MOM[r.momento]||""} · ${r.valor} mg/dL · ${estado(r)[1]}${r.semana?" · sem "+r.semana:""}${comioCab(r)?" · Comió: "+comioCab(r)+(r.notas?" – "+r.notas:""):r.notas?" · "+r.notas:""}`).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("xst").textContent="Copiado. Pégalo en WhatsApp para el médico."}catch(e){$("xst").textContent="No se pudo copiar."}
 });
 
 // Recargar al volver a la pestaña (por si la otra persona anotó algo)
@@ -726,47 +789,53 @@ $("clkbtn").onclick=()=>{horaAuto=true;tick()};
 setInterval(tick,1000);tick();
 
 // ---- Reporte PDF ----
+// Logo de OPK (dentro del archivo para que siempre salga al imprimir)
+const LOGO_OPK="data:image/png;base64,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";
+// Línea de tendencia: una lectura tras otra, en orden de fecha y hora
 function chartSVG(pts,W,H){
   if(!pts.length)return "";
-  const m={l:36,r:10,t:10,b:22},iw=W-m.l-m.r,ih=H-m.t-m.b;
-  const t0=Math.min(...pts.map(ts)),t1=Math.max(...pts.map(ts)),span=Math.max(t1-t0,864e5);
-  const ymax=Math.max(200,...pts.map(r=>r.valor))+10,ymin=Math.min(60,...pts.map(r=>r.valor))-10;
-  const x=t=>m.l+(pts.length===1?iw/2:(t-t0)/span*iw),y=v=>m.t+ih-(v-ymin)/(ymax-ymin)*ih;
-  const col={ok:"#0f7b6c",hi:"#b45309",bad:"#b42318",na:"#888"};
-  let g="";for(const v of [70,100,140,180]){g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="#bbb" stroke-dasharray="3 3"/><text x="${m.l-4}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#666">${v}</text>`}
-  g+=`<polyline fill="none" stroke="#a3141b" stroke-opacity=".35" points="${pts.map(r=>x(ts(r))+","+y(r.valor)).join(" ")}"/>`;
-  g+=pts.map(r=>`<circle cx="${x(ts(r))}" cy="${y(r.valor)}" r="3.5" fill="${col[estado(r)[0]]}"/>`).join("");
-  for(let i=0;i<=5;i++){const d=new Date(t0+span*i/5);g+=`<text x="${x(t0+span*i/5)}" y="${H-6}" text-anchor="middle" font-size="9" fill="#666">${pad(d.getDate())}/${pad(d.getMonth()+1)}</text>`}
-  return `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+  const n=pts.length,m={l:34,r:22,t:22,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b,vs=pts.map(r=>r.valor);
+  const lo=Math.floor((Math.min(...vs)-15)/20)*20,hi=Math.ceil((Math.max(...vs)+15)/20)*20,paso=hi-lo>240?80:hi-lo>120?40:20;
+  const x=i=>m.l+(n===1?iw/2:12+i*(iw-12)/(n-1)),y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  let g="";for(let v=lo;v<=hi;v+=paso)g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e2e2"/><text x="${m.l-6}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="#666">${v}</text>`;
+  g+=`<polyline fill="none" stroke="#444" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${vs.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+  const R=n>60?2:n>30?3:4.5,cada=Math.ceil(n/12);
+  pts.forEach((r,i)=>{
+    g+=`<circle cx="${x(i)}" cy="${y(r.valor)}" r="${R}" fill="${colEstado(r)}" stroke="#fff" stroke-width="1"/>`;
+    if(n<=25){const abajo=i>0&&i<n-1?vs[i-1]>r.valor&&vs[i+1]>r.valor:false;g+=`<text x="${x(i)}" y="${y(r.valor)+(abajo?16:-9)}" text-anchor="middle" font-size="10" font-weight="600" fill="#222">${esc(r.valor)}</text>`}
+    if(i%cada===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="9" fill="#666">${r.fecha.slice(8,10)}/${r.fecha.slice(5,7)}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
+// Verde: en meta. Rojo: alto o bajo. Gris: sin meta.
+function colEstado(r){return{ok:"#0f7b6c",hi:"#c01c1c",bad:"#c01c1c"}[estado(r)[0]]||"#777"}
+// Qué comió: tipo de comida, hora en que comió y lo que anotó
+function comioCab(r){return[r.comida,r.hora_comida?fhora(r.hora_comida.slice(0,5)):""].filter(Boolean).join(", ")}
+function comioHTML(r){const c=comioCab(r);return (c?`<b>${esc(c)}</b>`:"")+(c&&r.notas?": ":"")+esc(r.notas)||"—"}
 function reporte(){
   const p={nombre:NAMES[ME?.id]||ME?.email||"",tipo:myTipo()};
-  const D=30,cut=Date.now()-D*864e5,list=rows.filter(r=>ts(r)>=cut).sort((a,b)=>ts(a)-ts(b));
+  const list=xLista(),fm=xTxtMom(),vs=list.map(r=>r.valor);
   const conMeta=list.filter(r=>T[r.tipo||p.tipo]&&T[r.tipo||p.tipo][r.momento]);
   const pct=conMeta.length?Math.round(100*conMeta.filter(r=>estado(r)[0]==="ok").length/conMeta.length)+"%":"—";
   const avg=a=>a.length?Math.round(a.reduce((s,r)=>s+r.valor,0)/a.length):"—";
   const hoy=new Date().toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"});
-  const fuera=list.filter(r=>["hi","bad"].includes(estado(r)[0]));
-  const porMom=Object.keys(MOM).map(k=>{const a=list.filter(r=>r.momento===k);if(!a.length)return"";const t=T[p.tipo][k];
-    return `<tr><td>${MOM[k]}</td><td>${a.length}</td><td>${avg(a)}</td><td>${Math.min(...a.map(r=>r.valor))}</td><td>${Math.max(...a.map(r=>r.valor))}</td><td>${t?t.txt:"—"}</td></tr>`}).join("");
   $("report").innerHTML=`
+    <div class="rh"><img src="${LOGO_OPK}" alt="OPK"><div>
     <h1>Reporte de glucosa</h1>
-    <p class="sub"><b>${esc(p.nombre)}</b> · ${TIPO[p.tipo]} · últimos ${D} días · generado el ${esc(hoy)}${NAMES[ME?.id]?" por "+esc(NAMES[ME.id]):""}</p>
+    <p class="sub"><b>${esc(p.nombre)}</b> · ${TIPO[p.tipo]} · ${esc(xTxtPer())} · generado el ${esc(hoy)}${NAMES[ME?.id]?" por "+esc(NAMES[ME.id]):""}</p>
+    ${fm?`<p class="sub"><b>Solo incluye:</b> ${esc(fm)}</p>`:""}</div></div>
     <div class="kp"><div><b>${list.length}</b><span>lecturas</span></div><div><b>${pct}</b><span>en meta</span></div>
-      <div><b>${avg(list.filter(r=>r.momento==="ayunas"))}</b><span>promedio en ayunas</span></div>
-      <div><b>${avg(list.filter(r=>["1h","2h","3h"].includes(r.momento)))}</b><span>promedio después de comer</span></div></div>
-    ${chartSVG(list,720,220)}
-    <h2>Resumen por momento (mg/dL)</h2>
-    <table><thead><tr><th>Momento</th><th>Lecturas</th><th>Promedio</th><th>Mínima</th><th>Máxima</th><th>Meta</th></tr></thead><tbody>${porMom||'<tr><td colspan="6">Sin lecturas</td></tr>'}</tbody></table>
-    <h2>Lecturas fuera de meta (${fuera.length})</h2>
-    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Notas</th></tr></thead><tbody>${fuera.map(r=>`<tr><td>${esc(fdate(r.fecha))}</td><td>${esc(fhora(r.hora))}</td><td>${esc(MOM[r.momento]||"")}${r.comida?" · "+esc(r.comida):""}</td><td><b>${esc(r.valor)}</b></td><td>${estado(r)[1]}</td><td>${esc(r.notas)}</td></tr>`).join("")||'<tr><td colspan="6">Ninguna</td></tr>'}</tbody></table>
-    <h2>Todas las lecturas</h2>
-    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Notas</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(fdate(r.fecha))}</td><td>${esc(fhora(r.hora))}</td><td>${esc(MOM[r.momento]||"")}${r.comida?" · "+esc(r.comida):""}${r.hora_comida?" (comió "+esc(fhora(r.hora_comida.slice(0,5)))+")":""}</td><td>${esc(r.valor)}</td><td>${estado(r)[1]}</td><td>${esc(r.notas)}</td></tr>`).join("")||'<tr><td colspan="6">Sin lecturas</td></tr>'}</tbody></table>
+      ${fm?`<div><b>${avg(list)}</b><span>promedio (mg/dL)</span></div><div><b>${vs.length?Math.min(...vs)+"–"+Math.max(...vs):"—"}</b><span>mínima y máxima</span></div>`:`<div><b>${avg(list.filter(r=>r.momento==="ayunas"))}</b><span>promedio en ayunas</span></div>
+      <div><b>${avg(list.filter(r=>["1h","2h","3h"].includes(r.momento)))}</b><span>promedio después de comer</span></div>`}</div>
+    <h2>Tendencia de glucosa (mg/dL)</h2>
+    ${chartSVG(list,720,230)}
+    <h2>Historial</h2>
+    <table><thead><tr><th>Fecha</th><th>Hora</th><th>Momento</th><th>Glucosa</th><th>Estado</th><th>Qué comió / notas</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(fdate(r.fecha))}</td><td>${esc(fhora(r.hora))}</td><td>${esc(MOM[r.momento]||"")}</td><td>${esc(r.valor)}</td><td style="color:${colEstado(r)};font-weight:700">${estado(r)[1]}</td><td class="qc">${comioHTML(r)}</td></tr>`).join("")||'<tr><td colspan="6">Sin lecturas</td></tr>'}</tbody></table>
     <p class="foot">Metas de referencia: American Diabetes Association (Standards of Care). Este reporte es un registro personal y no reemplaza la evaluación médica.</p>`;
   const old=document.title;document.title=`Reporte glucosa ${p.nombre} ${today()}`;
-  setTimeout(()=>{window.print();document.title=old},50);
+  const imprime=()=>setTimeout(()=>{window.print();document.title=old},50);
+  $("report").querySelector(".rh img").decode().then(imprime,imprime);
 }
-document.addEventListener("click",e=>{if(e.target.closest("[data-rep]"))reporte()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-rep]")){$("xmodal").hidden=false;xFechas();xPinta()}});
 
 // ---- App instalable ----
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -804,7 +873,7 @@ $("avOn").onclick=async()=>{
   }catch(e){$("avSt").textContent="No se pudieron activar: "+(e.message||e)}
   avEstado();
 };
-$("avTest").onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("Glucosa",{body:"Así se verán tus recordatorios.",icon:"icon-192.png",badge:"icon-192.png"})}catch(e){$("avSt").textContent="No se pudo mostrar: "+e.message}};
+$("avTest").onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("OPK-GLUCOSA",{body:"Así se verán tus recordatorios.",icon:"icon-192.png",badge:"icon-192.png"})}catch(e){$("avSt").textContent="No se pudo mostrar: "+e.message}};
 async function avCargar(){
   const {data,error}=await sb.from("recordatorios").select("*").order("hora");
   if(error){$("avVacio").textContent="Falta crear la tabla de recordatorios: corre 10-recordatorios.sql en Supabase.";$("avVacio").hidden=false;AV=[];$("avLista").innerHTML="";return}
